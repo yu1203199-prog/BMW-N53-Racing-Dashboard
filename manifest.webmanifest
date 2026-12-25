@@ -1,0 +1,10 @@
+{
+  "name": "BMW N53 Racing Dashboard",
+  "short_name": "N53 RACING",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "description": "BMW E90 N53 phone-only GPS and motion racing dashboard prototype"
+}
