@@ -1,169 +1,113 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#05080d">
-<title>BMW N53 GT3 Racing Dashboard</title>
+<title>BMW N53 · GT3 Racing Telemetry</title>
 <style>
-:root{
- --bg:#05080d;--panel:#101720;--line:#293542;
- --white:#f3f6fa;--muted:#8794a3;
- --blue:#00a8e8;--red:#ed303c;
- --green:#20d58a;--yellow:#ffc542;
-}
+:root{--bg:#05080d;--panel:#101720;--panel2:#0b1119;--line:#293746;--white:#f3f6fa;--muted:#8794a3;--blue:#00a8e8;--red:#ed303c;--green:#20d58a;--yellow:#ffc542}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;overflow:hidden}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.dashboard{height:100%;display:flex;flex-direction:column;padding:12px 20px;gap:10px}
-.top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:8px}
-.brand{font-size:clamp(14px,2vw,23px);font-weight:900;letter-spacing:3px}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{overflow-x:hidden}
+button{font:700 14px Arial,sans-serif;letter-spacing:.08em;color:var(--white);background:#192431;border:1px solid #425466;border-radius:7px;padding:12px 17px;cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.app{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding:4px 2px 10px;gap:12px}
+.brand{font-weight:900;letter-spacing:.18em;font-size:clamp(15px,2.1vw,25px);white-space:nowrap}
 .brand span{color:var(--red)}
-.subtitle{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
-.status{border:1px solid var(--line);padding:7px 12px;font-size:11px;color:var(--green);font-weight:bold}
-.leds{display:flex;gap:5px;height:13px;justify-content:center}
-.led{flex:1;max-width:55px;background:#202a34;border-radius:2px}
-.led.active{background:var(--blue);box-shadow:0 0 10px var(--blue)}
-.led.red.active{background:var(--red);box-shadow:0 0 10px var(--red)}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:10px}
-.side{display:grid;grid-template-rows:repeat(3,1fr);gap:9px;min-height:0}
-.panel{background:linear-gradient(145deg,#151e28,#0b1016);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
-.label{font-size:clamp(9px,1.1vw,13px);letter-spacing:2px;color:var(--muted);font-weight:bold}
-.value{font-size:clamp(19px,3vw,39px);font-weight:900;font-family:Arial,sans-serif}
-.unit{font-size:10px;color:var(--muted)}
-.note{font-size:10px;color:var(--muted)}
-.center{background:radial-gradient(ellipse at center,#17212b 0%,#090e14 70%);border:1px solid #344454;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:10px}
-.centerTitle{font-size:11px;letter-spacing:4px;color:var(--muted)}
-.speed{font-size:clamp(65px,12vw,145px);font-weight:900;line-height:1.1;letter-spacing:-5px}
-.speedUnit{font-size:14px;letter-spacing:5px;color:var(--muted)}
-.gearRow{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
-.gear{font-size:clamp(35px,6vw,70px);font-weight:900}
-.gearLabel{font-size:10px;letter-spacing:2px;color:var(--muted)}
-.rpmTitle{margin-top:16px;font-size:11px;letter-spacing:3px;color:var(--muted)}
-.rpmbar{width:90%;height:15px;display:flex;gap:3px;margin-top:8px}
-.rpmbar i{flex:1;background:#28333e}
-.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.bottom .panel{min-height:65px}
-.bottom .value{font-size:clamp(15px,2.3vw,26px)}
-.controls{display:flex;justify-content:center;gap:10px}
-button{background:#19232e;color:var(--white);border:1px solid #425363;padding:11px 22px;font-size:12px;font-weight:bold;letter-spacing:1px;border-radius:4px}
-button.primary{background:#a91e2b;border-color:#ed303c}
-button:disabled{opacity:.45}
-.footer{text-align:center;font-size:9px;color:var(--muted)}
-.rotate{display:none}
-@media(orientation:portrait){
- .rotate{display:flex;position:fixed;inset:0;background:#05080d;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;font-weight:bold;line-height:2}
+.sub{color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:5px}
+.state{border:1px solid var(--line);padding:9px 12px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--yellow);white-space:nowrap}
+.state.live{color:var(--green);border-color:#176c50}
+.shiftbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:1px 4%}
+.shiftbar i{height:clamp(8px,1.7vh,17px);background:#202b36;border-radius:2px;box-shadow:inset 0 0 0 1px #293746}
+.shiftbar i.on{background:var(--green);box-shadow:0 0 12px #20d58a88}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(1.55fr,2fr) minmax(0,1fr);gap:10px}
+.stack{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.panel{background:linear-gradient(145deg,#121b25,#0b1118);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff0a;border-radius:5px;padding:clamp(8px,1.2vw,14px);min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+.label{color:var(--muted);font-size:clamp(9px,1.1vw,13px);letter-spacing:.18em;font-weight:800}
+.value{font-family:"Arial Narrow",Arial,sans-serif;font-weight:900;font-size:clamp(22px,4.1vw,54px);line-height:1.0;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.unit{font-size:clamp(9px,1vw,12px);color:var(--muted);letter-spacing:.12em}
+.note{font-size:clamp(9px,1vw,12px);color:var(--muted);letter-spacing:.08em}
+.center{position:relative;align-items:center;text-align:center;justify-content:center;gap:8px;overflow:hidden}
+.center:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b2b3a66,transparent 65%);pointer-events:none}
+.center>*{position:relative}
+.speedlabel{font-size:clamp(10px,1.4vw,15px);color:var(--muted);letter-spacing:.28em;font-weight:800}
+.speed{font-size:clamp(64px,13vw,170px);line-height:.9;font-weight:900;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.speedunit{font-size:clamp(12px,1.8vw,20px);letter-spacing:.28em;color:var(--muted)}
+.rpmwrap{width:90%;margin-top:3px}
+.rpmticks{height:clamp(12px,2.5vh,23px);display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.rpmticks i{background:#263442;transform:skew(-17deg)}
+.rpmticks i.hot{background:var(--yellow);box-shadow:0 0 8px #ffc54266}
+.rpmticks i.red{background:var(--red);box-shadow:0 0 8px #ed303c66}
+.rpm{font-size:clamp(25px,5vw,58px);font-weight:900;letter-spacing:.04em;margin-top:7px}
+.gearline{color:var(--muted);font-size:clamp(10px,1.3vw,14px);letter-spacing:.08em}
+.bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bottom .value{font-size:clamp(18px,2.8vw,34px)}
+.green{color:var(--green)}.yellow{color:var(--yellow)}.redtxt{color:var(--red)}
+.controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
+.controls button{min-width:105px}
+.primary{background:#a71928;border-color:#e33b49}
+.footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.06em;line-height:1.4}
+@media (orientation:portrait){
+ .app{min-height:100svh}
+ .layout{grid-template-columns:1fr 1.35fr 1fr;gap:5px}
+ .stack{gap:5px}
+ .panel{padding:7px 5px}
+ .value{font-size:clamp(18px,5vw,28px)}
+ .center .speed{font-size:clamp(54px,15vw,92px)}
+ .bottom{gap:5px}
+ .bottom .value{font-size:clamp(15px,4vw,23px)}
+ .label{font-size:8px;letter-spacing:.1em}
+ .note{font-size:8px}
+ .controls button{padding:10px 9px;min-width:0}
 }
-@media(max-height:430px){
- .dashboard{padding:7px 14px;gap:6px}
- .top{padding-bottom:5px}
- .side{gap:5px}
- .panel{padding:7px}
- .bottom .panel{min-height:45px}
- button{padding:7px 17px}
- .rpmTitle{margin-top:6px}
+@media (orientation:landscape) and (max-height:520px){
+ .app{gap:6px;padding-top:6px;padding-bottom:5px}
+ .header{padding-bottom:5px}
+ .layout{grid-template-columns:1fr 1.7fr 1fr}
+ .panel{padding:6px 10px}
+ .bottom .panel{padding:6px 10px}
+ .controls button{padding:8px 16px}
+ .footer{font-size:9px}
 }
 </style>
 </head>
 <body>
-<div class="rotate">BMW N53 RACING DASH<br>請將 iPhone 旋轉至橫向使用</div>
-<div class="dashboard">
- <header class="top">
-  <div>
-   <div class="brand">BMW <span>MOTORSPORT</span> / N53</div>
-   <div class="subtitle">E90 325i · GT3 RACING TELEMETRY</div>
-  </div>
-  <div class="status" id="status">STANDBY</div>
+<div class="app">
+ <header class="header">
+  <div><div class="brand">BMW <span>MOTORSPORT</span> / N53</div><div class="sub">E90 325i · GT3 RACING TELEMETRY</div></div>
+  <div id="state" class="state">STANDBY</div>
  </header>
-
- <div class="leds" id="leds">
-  <i class="led"></i><i class="led"></i><i class="led"></i>
-  <i class="led"></i><i class="led"></i><i class="led"></i>
-  <i class="led red"></i><i class="led red"></i><i class="led red"></i>
-  <i class="led red"></i><i class="led red"></i>
- </div>
-
- <main class="main">
-  <section class="side">
-   <div class="panel">
-    <div class="label">OIL TEMP</div>
-    <div><span class="value">--</span> <span class="unit">°C</span></div>
-    <div class="note">ENGINE OIL</div>
-   </div>
-   <div class="panel">
-    <div class="label">COOLANT</div>
-    <div><span class="value">--</span> <span class="unit">°C</span></div>
-    <div class="note">WATER TEMP</div>
-   </div>
-   <div class="panel">
-    <div class="label">LATERAL G</div>
-    <div><span class="value" id="lat">--</span> <span class="unit">G</span></div>
-    <div class="note">CORNERING FORCE</div>
-   </div>
+ <div class="shiftbar" id="shiftbar" aria-label="Shift lights"></div>
+ <main class="layout">
+  <section class="stack">
+   <div class="panel"><div class="label">GPS ALTITUDE</div><div><span class="value" id="alt">--</span> <span class="unit">M</span></div><div class="note">海拔高度</div></div>
+   <div class="panel"><div class="label">LATERAL G</div><div><span class="value" id="latg">--</span> <span class="unit">G</span></div><div class="note">左右加速度 · 手機感測器</div></div>
+   <div class="panel"><div class="label">SESSION DIST.</div><div><span class="value" id="dist">0.00</span> <span class="unit">KM</span></div><div class="note">本次行駛距離</div></div>
   </section>
-
-  <section class="center">
-   <div class="centerTitle">GPS SPEED</div>
+  <section class="panel center">
+   <div class="speedlabel">GPS SPEED</div>
    <div class="speed" id="speed">0</div>
-   <div class="speedUnit">KM / H</div>
-   <div class="rpmbar" id="rpmbar">
-    <i></i><i></i><i></i><i></i><i></i><i></i>
-    <i></i><i></i><i></i><i></i><i></i><i></i>
-   </div>
-   <div class="rpmTitle">ENGINE RPM · ECU NOT CONNECTED</div>
-   <div class="gearRow">
-    <div style="text-align:center">
-     <div class="gear" id="gear">--</div>
-     <div class="gearLabel">GEAR</div>
-    </div>
-    <div style="text-align:center">
-     <div class="gear" id="rpm">--</div>
-     <div class="gearLabel">RPM</div>
-    </div>
-   </div>
+   <div class="speedunit">KM / H</div>
+   <div class="rpmwrap"><div class="rpmticks" id="rpmticks"></div></div>
+   <div class="rpm" id="rpm">N/A</div>
+   <div class="gearline">RPM / GEAR：<span id="ecu">未連接車輛 ECU</span></div>
   </section>
-
-  <section class="side">
-   <div class="panel">
-    <div class="label">INTAKE TEMP</div>
-    <div><span class="value">--</span> <span class="unit">°C</span></div>
-    <div class="note">AIR TEMPERATURE</div>
-   </div>
-   <div class="panel">
-    <div class="label">LONG G</div>
-    <div><span class="value" id="long">--</span> <span class="unit">G</span></div>
-    <div class="note">ACCEL / BRAKE</div>
-   </div>
-   <div class="panel">
-    <div class="label">GPS ACCURACY</div>
-    <div><span class="value" id="accuracy">--</span> <span class="unit">M</span></div>
-    <div class="note">POSITION ACCURACY</div>
-   </div>
+  <section class="stack">
+   <div class="panel"><div class="label">GPS ACCURACY</div><div><span class="value" id="accuracy">--</span> <span class="unit">M</span></div><div class="note">定位精度（越小越好）</div></div>
+   <div class="panel"><div class="label">LONG G</div><div><span class="value" id="longg">--</span> <span class="unit">G</span></div><div class="note">前後加速度 · 手機感測器</div></div>
+   <div class="panel"><div class="label">SESSION TIME</div><div><span class="value" id="time">00:00</span></div><div class="note">本次記錄時間</div></div>
   </section>
  </main>
-
  <section class="bottom">
-  <div class="panel">
-   <div class="label">SESSION DIST.</div>
-   <div class="value" id="distance">0.00 KM</div>
-  </div>
-  <div class="panel">
-   <div class="label">SESSION TIME</div>
-   <div class="value" id="time">00:00</div>
-  </div>
-  <div class="panel">
-   <div class="label">GPS</div>
-   <div class="value" id="gpsState" style="color:var(--yellow)">OFF</div>
-  </div>
-  <div class="panel">
-   <div class="label">G SENSOR</div>
-   <div class="value" id="sensorState">OFF</div>
-  </div>
+  <div class="panel"><div class="label">ENGINE DATA</div><div class="value yellow">N/A</div><div class="note">未連接 OBD</div></div>
+  <div class="panel"><div class="label">OIL / COOLANT</div><div class="value">N/A / N/A</div><div class="note">機油 / 水溫 °C</div></div>
+  <div class="panel"><div class="label">G SENSOR</div><div class="value" id="gstatus">未授權</div><div class="note">iPhone 動態感測器</div></div>
+  <div class="panel"><div class="label">GPS STATUS</div><div class="value" id="gpsstatus">未啟動</div><div class="note">位置權限</div></div>
  </section>
-
  <div class="controls">
   <button class="primary" id="start">START SESSION</button>
   <button id="pause" disabled>PAUSE</button>
@@ -172,124 +116,61 @@ button:disabled{opacity:.45}
  </div>
  <div class="footer">PHONE SENSOR EDITION · ECU DATA REQUIRES OBD ADAPTER · STOP BEFORE OPERATING</div>
 </div>
-
 <script>
-let running=false,paused=false,startAt=0,elapsed=0;
-let distance=0,lastPos=null,watchId=null;
-let records=[],lastRecord=0;
-let latG=0,longG=0;
-
-const $=id=>document.getElementById(id);
-function clock(){
- if(!running||paused)return;
- const s=Math.floor((Date.now()-startAt+elapsed)/1000);
- $('time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-}
-setInterval(clock,500);
-
-function updateGPS(pos){
- const c=pos.coords;
- $('speed').textContent=c.speed==null?'--':Math.round(c.speed*3.6);
- $('accuracy').textContent=Math.round(c.accuracy);
- $('gpsState').textContent='ACTIVE';
- $('gpsState').style.color='var(--green)';
- if(lastPos){
-  const R=6371000;
-  const p1=lastPos.latitude*Math.PI/180,p2=c.latitude*Math.PI/180;
-  const dp=(c.latitude-lastPos.latitude)*Math.PI/180;
-  const dl=(c.longitude-lastPos.longitude)*Math.PI/180;
-  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
-  const d=2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-  if(d<100)distance+=d;
+(()=> {
+ const $=id=>document.getElementById(id);
+ const shift=$('shiftbar'), ticks=$('rpmticks');
+ for(let i=0;i<12;i++){let e=document.createElement('i');shift.appendChild(e);let t=document.createElement('i');if(i>=8)t.className=i>=10?'red':'hot';ticks.appendChild(t)}
+ let watchId=null, running=false, startedAt=0, elapsed=0, timer=null, lastPos=null, distance=0, rows=[], latest={speed:0,alt:null,accuracy:null,latg:null,longg:null};
+ const fmtTime=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+ function setState(s,live=false){$('state').textContent=s;$('state').classList.toggle('live',live)}
+ function renderTime(){ $('time').textContent=fmtTime(elapsed+(running?(Date.now()-startedAt)/1000:0)); }
+ function updatePosition(p){
+  const c=p.coords; latest.speed=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
+  latest.alt=c.altitude;latest.accuracy=c.accuracy;
+  $('speed').textContent=Math.round(latest.speed);
+  $('alt').textContent=Number.isFinite(c.altitude)?Math.round(c.altitude):'--';
+  $('accuracy').textContent=Number.isFinite(c.accuracy)?Math.round(c.accuracy):'--';
+  if(lastPos){const R=6371000,rad=x=>x*Math.PI/180, a=rad(c.latitude-lastPos.lat),b=rad(c.longitude-lastPos.lon),h=Math.sin(a/2)**2+Math.cos(rad(lastPos.lat))*Math.cos(rad(c.latitude))*Math.sin(b/2)**2,d=2*R*Math.asin(Math.sqrt(h));if(d<100&&d>0.5)distance+=d/1000}
+  lastPos={lat:c.latitude,lon:c.longitude};$('dist').textContent=distance.toFixed(2);
+  $('gpsstatus').textContent='定位中';$('gpsstatus').className='value green';
+  if(running) rows.push({time:new Date().toISOString(),speed:latest.speed,alt:latest.alt,accuracy:latest.accuracy,latg:latest.latg,longg:latest.longg,distance});
  }
- lastPos={latitude:c.latitude,longitude:c.longitude};
- $('distance').textContent=(distance/1000).toFixed(2)+' KM';
- const now=Date.now();
- if(now-lastRecord>1000){
-  records.push([new Date().toISOString(),c.speed==null?'':(c.speed*3.6).toFixed(1),c.latitude,c.longitude,c.accuracy,latG.toFixed(3),longG.toFixed(3)]);
-  lastRecord=now;
+ function motion(e){
+  const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;
+  const x=(a.x||0)/9.80665,y=(a.y||0)/9.80665;
+  latest.latg=x;latest.longg=y;
+  $('latg').textContent=x.toFixed(2);$('longg').textContent=y.toFixed(2);
+  $('gstatus').textContent='已連接';$('gstatus').className='value green';
  }
-}
-function gpsError(e){
- $('gpsState').textContent='ERROR';
- $('gpsState').style.color='var(--red)';
-}
-
-async function startMotion(){
- if(typeof DeviceMotionEvent==='undefined'){
-  $('sensorState').textContent='N/A';return;
+ async function requestMotion(){
+  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r==='granted')window.addEventListener('devicemotion',motion)}else if('DeviceMotionEvent'in window){window.addEventListener('devicemotion',motion)}}catch(e){$('gstatus').textContent='未授權'}
  }
- try{
-  if(typeof DeviceMotionEvent.requestPermission==='function'){
-   const permission=await DeviceMotionEvent.requestPermission();
-   if(permission!=='granted')throw new Error('Permission denied');
-  }
-  window.addEventListener('devicemotion',e=>{
-   const a=e.acceleration;
-   if(!a||a.x===null)return;
-   latG=(a.x||0)/9.80665;
-   longG=(a.y||0)/9.80665;
-   $('lat').textContent=latG.toFixed(2);
-   $('long').textContent=longG.toFixed(2);
-   $('sensorState').textContent='ACTIVE';
-   $('sensorState').style.color='var(--green)';
-  });
- }catch(e){
-  $('sensorState').textContent='DENIED';
+ function start(){
+  if(!navigator.geolocation){setState('GPS NOT SUPPORTED');return}
+  running=true;startedAt=Date.now();$('start').disabled=true;$('pause').disabled=false;$('export').disabled=false;setState('RECORDING',true);
+  requestMotion();
+  watchId=navigator.geolocation.watchPosition(updatePosition,err=>{setState('GPS ERROR');$('gpsstatus').textContent=err.code===1?'權限被拒':'訊號不足';$('gpsstatus').className='value yellow'},{enableHighAccuracy:true,maximumAge:500,timeout:15000});
+  timer=setInterval(renderTime,250);
+  try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  }
-}
-
-$('start').onclick=async()=>{
- if(running)return;
- if(!navigator.geolocation){
-  $('status').textContent='GPS UNSUPPORTED';return;
+ function pause(){
+  if(!running)return;elapsed+=(Date.now()-startedAt)/1000;running=false;
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(timer);
+  $('start').disabled=false;$('start').textContent='RESUME';$('pause').disabled=true;setState('PAUSED');renderTime();
  }
- running=true;paused=false;startAt=Date.now();
- $('status').textContent='RECORDING';
- $('start').disabled=true;$('pause').disabled=false;
- $('export').disabled=false;
- await startMotion();
- watchId=navigator.geolocation.watchPosition(updateGPS,gpsError,{
-  enableHighAccuracy:true,maximumAge:500,timeout:15000
- });
-};
-$('pause').onclick=()=>{
- if(!running)return;
- if(!paused){
-  elapsed+=Date.now()-startAt;paused=true;
-  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
-  $('pause').textContent='RESUME';
-  $('status').textContent='PAUSED';
- }else{
-  startAt=Date.now();paused=false;
-  watchId=navigator.geolocation.watchPosition(updateGPS,gpsError,{
-   enableHighAccuracy:true,maximumAge:500,timeout:15000
-  });
-  $('pause').textContent='PAUSE';$('status').textContent='RECORDING';
+ function reset(){
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;running=false;clearInterval(timer);elapsed=0;distance=0;lastPos=null;rows=[];
+  $('speed').textContent='0';$('alt').textContent='--';$('accuracy').textContent='--';$('latg').textContent='--';$('longg').textContent='--';$('dist').textContent='0.00';$('time').textContent='00:00';$('gpsstatus').textContent='未啟動';$('gpsstatus').className='value';$('gstatus').textContent='未授權';$('gstatus').className='value';$('start').disabled=false;$('start').textContent='START SESSION';$('pause').disabled=true;$('export').disabled=true;setState('STANDBY');
  }
-};
-$('export').onclick=()=>{
- if(!records.length)return;
- const csv=['Time,Speed_kmh,Latitude,Longitude,Accuracy_m,Lateral_G,Longitudinal_G',...records.map(r=>r.join(','))].join('\n');
- const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download='BMW_N53_Racing_Session.csv';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-$('reset').onclick=()=>{
- if(watchId!==null)navigator.geolocation.clearWatch(watchId);
- running=false;paused=false;startAt=0;elapsed=0;distance=0;
- lastPos=null;records=[];lastRecord=0;latG=0;longG=0;
- $('speed').textContent='0';$('distance').textContent='0.00 KM';
- $('time').textContent='00:00';$('accuracy').textContent='--';
- $('lat').textContent='--';$('long').textContent='--';
- $('gpsState').textContent='OFF';$('sensorState').textContent='OFF';
- $('gpsState').style.color='var(--yellow)';
- $('sensorState').style.color='var(--white)';
- $('status').textContent='STANDBY';
- $('start').disabled=false;$('pause').disabled=true;
- $('pause').textContent='PAUSE';$('export').disabled=true;
-};
+ function exportCSV(){
+  if(!rows.length){alert('目前沒有可匯出的 GPS 紀錄');return}
+  const header=['time','speed_kmh','altitude_m','accuracy_m','lateral_g','longitudinal_g','distance_km'];
+  const lines=[header.join(','),...rows.map(r=>[r.time,r.speed,r.alt??'',r.accuracy??'',r.latg??'',r.longg??'',r.distance].join(','))];
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='BMW_N53_GT3_session.csv';a.click();URL.revokeObjectURL(url);
+ }
+ $('start').addEventListener('click',start);$('pause').addEventListener('click',pause);$('reset').addEventListener('click',reset);$('export').addEventListener('click',exportCSV);
+})();
 </script>
 </body>
 </html>
