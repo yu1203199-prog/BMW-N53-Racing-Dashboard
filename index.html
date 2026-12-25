@@ -3,174 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05080d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>BMW N53 · GT3 Racing Telemetry</title>
+<meta name="theme-color" content="#05080d">
+<title>BMW E90 M Motorsport — N53 Telemetry V6</title>
 <style>
-:root{--bg:#05080d;--panel:#101720;--panel2:#0b1119;--line:#293746;--white:#f3f6fa;--muted:#8794a3;--blue:#00a8e8;--red:#ed303c;--green:#20d58a;--yellow:#ffc542}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
-body{overflow-x:hidden}
-button{font:700 14px Arial,sans-serif;letter-spacing:.08em;color:var(--white);background:#192431;border:1px solid #425466;border-radius:7px;padding:12px 17px;cursor:pointer}
-button:disabled{opacity:.42;cursor:not-allowed}
-.app{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
-.header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding:4px 2px 10px;gap:12px}
-.brand{font-weight:900;letter-spacing:.18em;font-size:clamp(15px,2.1vw,25px);white-space:nowrap}
-.brand span{color:var(--red)}
-.sub{color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:5px}
-.state{border:1px solid var(--line);padding:9px 12px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--yellow);white-space:nowrap}
-.state.live{color:var(--green);border-color:#176c50}
-.shiftbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:1px 4%}
-.shiftbar i{height:clamp(8px,1.7vh,17px);background:#202b36;border-radius:2px;box-shadow:inset 0 0 0 1px #293746}
-.shiftbar i.on{background:var(--green);box-shadow:0 0 12px #20d58a88}
-.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(1.55fr,2fr) minmax(0,1fr);gap:10px}
-.stack{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
-.panel{background:linear-gradient(145deg,#121b25,#0b1118);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff0a;border-radius:5px;padding:clamp(8px,1.2vw,14px);min-height:0;display:flex;flex-direction:column;justify-content:space-between}
-.label{color:var(--muted);font-size:clamp(9px,1.1vw,13px);letter-spacing:.18em;font-weight:800}
-.value{font-family:"Arial Narrow",Arial,sans-serif;font-weight:900;font-size:clamp(22px,4.1vw,54px);line-height:1.0;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.unit{font-size:clamp(9px,1vw,12px);color:var(--muted);letter-spacing:.12em}
-.note{font-size:clamp(9px,1vw,12px);color:var(--muted);letter-spacing:.08em}
-.center{position:relative;align-items:center;text-align:center;justify-content:center;gap:8px;overflow:hidden}
-.center:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b2b3a66,transparent 65%);pointer-events:none}
-.center>*{position:relative}
-.speedlabel{font-size:clamp(10px,1.4vw,15px);color:var(--muted);letter-spacing:.28em;font-weight:800}
-.speed{font-size:clamp(64px,13vw,170px);line-height:.9;font-weight:900;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
-.speedunit{font-size:clamp(12px,1.8vw,20px);letter-spacing:.28em;color:var(--muted)}
-.rpmwrap{width:90%;margin-top:3px}
-.rpmticks{height:clamp(12px,2.5vh,23px);display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-.rpmticks i{background:#263442;transform:skew(-17deg)}
-.rpmticks i.hot{background:var(--yellow);box-shadow:0 0 8px #ffc54266}
-.rpmticks i.red{background:var(--red);box-shadow:0 0 8px #ed303c66}
-.rpm{font-size:clamp(25px,5vw,58px);font-weight:900;letter-spacing:.04em;margin-top:7px}
-.gearline{color:var(--muted);font-size:clamp(10px,1.3vw,14px);letter-spacing:.08em}
-.bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.bottom .value{font-size:clamp(18px,2.8vw,34px)}
-.green{color:var(--green)}.yellow{color:var(--yellow)}.redtxt{color:var(--red)}
-.controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap}
-.controls button{min-width:105px}
-.primary{background:#a71928;border-color:#e33b49}
-.footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.06em;line-height:1.4}
-@media (orientation:portrait){
- .app{min-height:100svh}
- .layout{grid-template-columns:1fr 1.35fr 1fr;gap:5px}
- .stack{gap:5px}
- .panel{padding:7px 5px}
- .value{font-size:clamp(18px,5vw,28px)}
- .center .speed{font-size:clamp(54px,15vw,92px)}
- .bottom{gap:5px}
- .bottom .value{font-size:clamp(15px,4vw,23px)}
- .label{font-size:8px;letter-spacing:.1em}
- .note{font-size:8px}
- .controls button{padding:10px 9px;min-width:0}
+:root{--bg:#070d15;--panel:#111d2a;--panel2:#172737;--edge:#38536a;--muted:#9aabba;--white:#f5f8fc;--red:#ed2939;--amber:#ffd166;--green:#35d6a0;--blue:#48a9e8}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(ellipse at 50% 8%,#17283a 0%,#0b1420 42%,var(--bg) 82%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+body{min-height:100vh;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+button{background:linear-gradient(145deg,#203448,#142333);color:var(--white);border:1px solid #4b667d;border-radius:8px;padding:13px 16px;font-weight:900;letter-spacing:.12em;box-shadow:0 4px 12px #0004}
+button:disabled{opacity:.38}button.primary{background:linear-gradient(145deg,#d51f35,#851426);border-color:#ff5363;box-shadow:0 5px 18px #a9122344}
+.app{max-width:1440px;margin:auto;min-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:11px;position:relative;isolation:isolate}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--edge);padding:12px 5px 13px;gap:8px}
+.brandline{display:flex;align-items:center;gap:12px}.brand{font-size:clamp(16px,2.2vw,28px);font-weight:1000;letter-spacing:.13em}.brand em{font-style:normal;color:var(--red)}.subtitle{color:var(--muted);font-size:11px;letter-spacing:.24em;margin-top:5px}.e90mark{border:1px solid #526779;background:linear-gradient(145deg,#172633,#09111a);padding:5px 9px;display:flex;flex-direction:column;align-items:center;line-height:1}.e90mark strong{font-size:18px;letter-spacing:.12em}.e90mark small{font-size:7px;color:#9aabba;letter-spacing:.2em;margin-top:4px}.m-mark{display:flex;align-items:center;gap:3px}.m-mark b{font-size:clamp(22px,3vw,34px);font-style:italic;font-weight:1000;letter-spacing:-.12em;color:#f4f7fb}.m-bars{height:25px;display:flex;align-items:stretch;gap:2px;transform:skew(-20deg)}.m-bars i{display:block;width:7px}.m-bars i:nth-child(1){background:#55a9e8}.m-bars i:nth-child(2){background:#2457a6}.m-bars i:nth-child(3){background:#e52b3a}
+.status{font-weight:950;color:var(--amber);border:1px solid var(--edge);padding:10px 13px;letter-spacing:.12em;font-size:12px}
+.shift{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;padding:0 10%}
+.shift span{height:10px;background:#233443;transform:skew(-22deg);border-radius:1px}.shift span:nth-child(n+8){background:#7b5a20}.shift span:nth-child(n+10){background:#7f1f2a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.65fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.side{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;min-height:0}
+.tile{background:linear-gradient(145deg,rgba(24,41,57,.96),rgba(10,19,29,.98));border:1px solid var(--edge);box-shadow:inset 0 1px 0 #ffffff12,0 8px 24px #0005;border-radius:9px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden}
+.k{font-size:clamp(9px,1.1vw,13px);font-weight:950;color:var(--muted);letter-spacing:.17em}.v{font-size:clamp(22px,3vw,38px);font-weight:950;line-height:1.05;white-space:nowrap}.unit{font-size:11px;color:var(--muted);font-weight:800}.hint{font-size:10px;color:var(--muted);line-height:1.35}
+.core{align-items:center;text-align:center;justify-content:space-around;padding:8px 12px;position:relative}
+.core:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#263d52 0%,#172737 42%,#0b1520 100%);z-index:0}
+.core:after{content:"M";position:absolute;z-index:0;left:50%;top:49%;transform:translate(-50%,-50%) skew(-10deg);font-size:clamp(210px,31vw,390px);line-height:1;font-weight:1000;font-style:italic;letter-spacing:-.12em;background:linear-gradient(115deg,#56a9e8 8%,#2457a6 43%,#ed2939 78%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.17;pointer-events:none;text-shadow:0 0 42px #4a9dd522}
+.core>*{position:relative;z-index:1}.core .gauge{filter:drop-shadow(0 3px 10px #0007)}.corelabel{font-size:12px;letter-spacing:.3em;color:var(--muted);font-weight:900}
+.speed{font-size:clamp(64px,11vw,130px);font-weight:1000;line-height:.85;letter-spacing:-.05em}.speedunit{font-size:14px;letter-spacing:.35em;color:var(--muted);margin-top:-8px}
+.gauge{width:min(100%,440px);height:auto;max-height:240px;overflow:visible}
+.rpmread{font-size:clamp(35px,6vw,64px);font-weight:1000;line-height:.9}.rpmcaption{font-size:11px;color:var(--muted);letter-spacing:.12em}
+.gear{font-size:clamp(14px,2vw,20px);font-weight:900;letter-spacing:.12em;color:var(--amber)}
+.footstats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.footstats .tile{min-height:70px}.footstats .v{font-size:clamp(17px,2.5vw,28px)}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.note{text-align:center;color:var(--muted);font-size:10px;line-height:1.5;padding:1px 8px 10px}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+@media(max-width:650px){
+ body{padding-left:6px;padding-right:6px}.brandline{gap:6px}.e90mark{padding:4px 6px}.e90mark strong{font-size:14px}.e90mark small{font-size:6px}.m-bars{height:19px}.m-bars i{width:5px}
+ .grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.45fr) minmax(0,.92fr);gap:5px}
+ .side{gap:5px;grid-template-rows:repeat(3,minmax(125px,1fr))}
+ .tile{padding:7px;border-radius:6px}.core{padding:8px 4px;min-height:410px}
+ .k{font-size:9px;letter-spacing:.08em}.v{font-size:clamp(18px,5vw,27px)}.hint{font-size:9px}
+ .gauge{width:115%;max-width:none;margin-left:-7.5%}
+ .footstats{gap:5px}.footstats .tile{padding:7px;min-height:65px}.footstats .v{font-size:clamp(14px,3.7vw,20px)}
+ .shift{gap:4px;padding:0 5%}.shift span{height:7px}
+ .controls{gap:5px}.controls button{font-size:10px;padding:12px 9px;flex:1}
 }
-@media (orientation:landscape) and (max-height:520px){
- .app{gap:6px;padding-top:6px;padding-bottom:5px}
- .header{padding-bottom:5px}
- .layout{grid-template-columns:1fr 1.7fr 1fr}
- .panel{padding:6px 10px}
- .bottom .panel{padding:6px 10px}
- .controls button{padding:8px 16px}
- .footer{font-size:9px}
+@media(max-width:370px){.grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr) minmax(0,.85fr)}.side{grid-template-rows:repeat(3,minmax(118px,1fr))}.core{min-height:385px}.k{font-size:8px}.hint{font-size:8px}}
+@media(orientation:landscape) and (max-height:520px){
+ .app{gap:6px}.grid{grid-template-columns:minmax(0,1fr) minmax(340px,1.7fr) minmax(0,1fr)}
+ .side{grid-template-rows:repeat(3,minmax(75px,1fr))}.core{min-height:280px}.gauge{max-height:155px}
+ .footstats .tile{min-height:55px}.note{padding-bottom:3px}
 }
+
+/* V5: high-contrast M Motorsport cockpit redesign */
+:root{
+ --bg:#03070c;--panel:#0a121b;--panel2:#101d2a;--edge:#28618a;
+ --muted:#9eafbf;--white:#f5f8fc;--red:#ed1c24;--amber:#ffc928;
+ --green:#4dff68;--blue:#0799ef
+}
+html,body{
+ background:
+  radial-gradient(ellipse at 50% 38%,rgba(12,66,105,.24),transparent 48%),
+  repeating-linear-gradient(125deg,#080e15 0px,#080e15 4px,#0b131c 4px,#0b131c 8px),
+  #03070c;
+}
+body{padding-left:10px;padding-right:10px}
+.app{gap:12px;max-width:1500px}
+header{
+ min-height:82px;padding:13px 14px 16px;
+ border-bottom:3px solid #087fc7;
+ background:linear-gradient(100deg,rgba(5,12,20,.98),rgba(15,27,40,.92),rgba(5,12,20,.98));
+ box-shadow:0 8px 24px #0009;position:relative;overflow:hidden
+}
+header:after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+ background:linear-gradient(90deg,#078de0 0 34%,#164b91 34% 49%,#ed1c24 49% 63%,#e8edf2 63% 68%,#078de0 68%)
+}
+.brandline{gap:clamp(8px,2vw,24px)}
+.e90mark{
+ border:2px solid #9baebe;background:linear-gradient(145deg,#1b2c3c,#050a10);
+ padding:8px 12px;box-shadow:0 0 15px #078de044
+}
+.e90mark strong{font-size:clamp(21px,3vw,34px);font-style:italic}
+.e90mark small{font-size:8px}
+.brand{font-size:clamp(17px,2.6vw,34px);letter-spacing:.12em}
+.brand em{color:#f4f7fb}
+.m-mark{gap:5px;filter:drop-shadow(0 0 9px #168fe855)}
+.m-mark b{
+ font-size:clamp(40px,6vw,72px);line-height:.8;font-weight:1000;
+ font-style:italic;letter-spacing:-.17em;
+ background:linear-gradient(120deg,#058fe5 0 30%,#164d9b 30% 52%,#ed1c24 52% 75%,#f4f7fb 75%);
+ -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.m-bars{height:42px;gap:3px}
+.m-bars i{width:11px}
+.subtitle{font-size:clamp(10px,1.25vw,14px);letter-spacing:.22em;margin-top:8px}
+.status{background:#090f17;border:1px solid #2d526d;box-shadow:inset 0 0 12px #0008}
+.shift{padding:4px 13%;gap:9px}
+.shift span{
+ height:13px;background:#1b3448;border:1px solid #2c4d65;
+ box-shadow:0 0 5px #078de022;border-radius:2px
+}
+.shift span:nth-child(n+7){background:#b68a19;box-shadow:0 0 10px #ffc92866}
+.shift span:nth-child(n+10){background:#e51c2a;box-shadow:0 0 12px #ed1c2466}
+.grid{gap:12px}
+.side{gap:12px}
+.tile{
+ background:linear-gradient(145deg,rgba(17,31,45,.98),rgba(4,10,17,.99));
+ border:1px solid #28516e;border-radius:10px;
+ box-shadow:inset 0 1px 0 #ffffff16,0 8px 22px #0009,0 0 12px #087fc711;
+ position:relative
+}
+.tile:before{
+ content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+ background:linear-gradient(#0799ef,#164b91,#ed1c24);opacity:.8
+}
+.k{color:#a9c0d2;letter-spacing:.16em}
+.v{ text-shadow:0 0 12px #d8ecff22}
+.core{
+ min-height:470px;padding:15px 12px;overflow:hidden;
+ border:1px solid #2879ad;
+ background:radial-gradient(ellipse at 50% 42%,#142d43 0%,#091521 48%,#03070c 100%);
+ box-shadow:inset 0 0 55px #087fc722,0 0 24px #078de022
+}
+.core:before{
+ background:
+  linear-gradient(125deg,transparent 34%,rgba(0,135,225,.16) 34% 47%,transparent 47% 53%,rgba(237,28,36,.15) 53% 66%,transparent 66%),
+  radial-gradient(ellipse at 50% 43%,#1a3850 0%,#0b1b2a 47%,#03070c 100%);
+}
+.core:after{
+ content:"M";position:absolute;z-index:0;left:50%;top:48%;
+ transform:translate(-50%,-50%) skew(-12deg);
+ font-size:clamp(250px,37vw,490px);line-height:1;
+ font-weight:1000;font-style:italic;letter-spacing:-.16em;
+ background:linear-gradient(115deg,#078fe5 0 28%,#164b91 28% 47%,#ed1c24 47% 69%,#f4f7fb 69% 78%,#9aa8b4 78%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ opacity:.23;pointer-events:none;filter:drop-shadow(0 0 24px #078fe544)
+}
+.corelabel{color:#b5c8d8;font-size:14px;letter-spacing:.34em}
+.speed{font-size:clamp(72px,12vw,148px);text-shadow:0 0 24px #eaf6ff33}
+.speedunit{font-size:16px;color:#b5c8d8}
+.gauge{width:min(108%,500px);max-height:270px;filter:drop-shadow(0 0 12px #078fe533)}
+.rpmread{font-size:clamp(40px,6.5vw,72px);text-shadow:0 0 18px #078fe544}
+.rpmcaption{font-size:12px}
+.gear{font-size:clamp(18px,2.4vw,26px);color:#f4f7fb;border-top:1px solid #28618a;padding-top:8px;width:75%}
+.footstats{gap:10px}
+.footstats .tile{min-height:82px}
+.footstats .v{font-size:clamp(18px,2.8vw,32px)}
+button{
+ background:linear-gradient(145deg,#142b40,#07121d);
+ border:1px solid #37627e;border-radius:7px;
+ box-shadow:inset 0 1px 0 #ffffff16,0 5px 15px #0008
+}
+button.primary{
+ background:linear-gradient(135deg,#ec1c2c,#8c101e);
+ border:1px solid #ff5360;box-shadow:0 0 18px #ed1c2433
+}
+.note{color:#9eb1c2;letter-spacing:.04em}
+@media(max-width:650px){
+ body{padding-left:5px;padding-right:5px}
+ header{padding:10px 6px 13px;min-height:70px}
+ .brandline{gap:7px}
+ .e90mark{padding:5px 6px}
+ .e90mark strong{font-size:16px}
+ .brand{font-size:clamp(13px,3.4vw,19px);letter-spacing:.07em}
+ .m-mark b{font-size:clamp(30px,8vw,45px)}
+ .m-bars{height:25px}.m-bars i{width:6px}
+ .subtitle{font-size:9px;letter-spacing:.13em}
+ .shift{gap:4px;padding:2px 4%}
+ .shift span{height:8px}
+ .grid{gap:5px}
+ .side{gap:5px}
+ .tile{padding:7px}
+ .core{min-height:425px;padding:9px 4px}
+ .core:after{font-size:clamp(190px,48vw,290px);opacity:.25}
+ .corelabel{font-size:10px}
+ .speed{font-size:clamp(60px,12vw,90px)}
+ .speedunit{font-size:11px}
+ .gauge{width:124%;max-width:none;margin-left:-12%;max-height:205px}
+ .rpmread{font-size:clamp(32px,7vw,48px)}
+ .rpmcaption{font-size:9px}
+ .gear{font-size:13px;width:90%}
+ .footstats{gap:5px}
+ .footstats .tile{min-height:69px}
+ .footstats .v{font-size:clamp(13px,3.8vw,20px)}
+ .k{font-size:8px}
+ .hint{font-size:8px}
+}
+
+
+/* V6 horizontal GT3 tachometer */
+.horizontal-tach{width:100%;max-width:760px;margin:8px auto 4px;padding:15px 14px 12px;border:1px solid #47718e;border-radius:10px;background:linear-gradient(180deg,#071522dd,#02070ddd);box-shadow:inset 0 0 24px #1475b833,0 0 18px #168de522}
+.tach-top{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-bottom:12px;color:#a9c2d6;font-weight:950;letter-spacing:.2em;font-size:clamp(10px,1.5vw,15px)}
+.tach-top strong{font-size:clamp(22px,3vw,34px);color:#fff;letter-spacing:.04em}
+.tach-top small{font-size:10px;color:#7e9bb0;letter-spacing:.08em}
+.tach-track{height:clamp(24px,4vw,42px);position:relative;border:2px solid #6b91ad;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(90deg,#122b3d 0%,#122b3d 10.7%,#07121d 10.7%,#07121d 11.1%);box-shadow:inset 0 0 14px #000}
+.tach-track:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1389e8 0%,#26c4ed 48%,#f3bd35 72%,#ff6b27 87%,#ed2939 100%);opacity:.25}
+.tach-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#0879d2,#25c5ed 55%,#ffd23f 75%,#ff6b27 88%,#ed2939);opacity:.9}
+.tach-needle{position:absolute;top:-2px;bottom:-2px;left:0;width:4px;background:#fff;box-shadow:0 0 12px #fff,0 0 22px #24baff}
+.tach-scale{display:grid;grid-template-columns:repeat(10,1fr);font-size:clamp(11px,1.8vw,18px);font-weight:950;color:#dce9f3;margin-top:7px}
+.tach-scale span{text-align:center}.tach-scale span:nth-child(n+7){color:#ff5965}
+.tach-zones{display:flex;justify-content:space-between;margin-top:8px;font-size:9px;font-weight:900;letter-spacing:.15em;color:#7f9bb0}
+.core .speed{margin-top:4px}.core .speedunit{margin-top:0}
+@media(max-width:650px){.horizontal-tach{padding:10px 7px;margin:5px auto}.tach-top{gap:6px;letter-spacing:.1em;margin-bottom:8px}.tach-track{height:25px}.tach-zones{font-size:7px}.core{min-height:410px}.core .speed{font-size:clamp(55px,10vw,86px)}}
 </style>
 </head>
 <body>
 <div class="app">
- <header class="header">
-  <div><div class="brand">BMW <span>MOTORSPORT</span> / N53</div><div class="sub">E90 325i · GT3 RACING TELEMETRY</div></div>
-  <div id="state" class="state">STANDBY</div>
- </header>
- <div class="shiftbar" id="shiftbar" aria-label="Shift lights"></div>
- <main class="layout">
-  <section class="stack">
-   <div class="panel"><div class="label">GPS ALTITUDE</div><div><span class="value" id="alt">--</span> <span class="unit">M</span></div><div class="note">海拔高度</div></div>
-   <div class="panel"><div class="label">LATERAL G</div><div><span class="value" id="latg">--</span> <span class="unit">G</span></div><div class="note">左右加速度 · 手機感測器</div></div>
-   <div class="panel"><div class="label">SESSION DIST.</div><div><span class="value" id="dist">0.00</span> <span class="unit">KM</span></div><div class="note">本次行駛距離</div></div>
-  </section>
-  <section class="panel center">
-   <div class="speedlabel">GPS SPEED</div>
-   <div class="speed" id="speed">0</div>
-   <div class="speedunit">KM / H</div>
-   <div class="rpmwrap"><div class="rpmticks" id="rpmticks"></div></div>
-   <div class="rpm" id="rpm">N/A</div>
-   <div class="gearline">RPM / GEAR：<span id="ecu">未連接車輛 ECU</span></div>
-  </section>
-  <section class="stack">
-   <div class="panel"><div class="label">GPS ACCURACY</div><div><span class="value" id="accuracy">--</span> <span class="unit">M</span></div><div class="note">定位精度（越小越好）</div></div>
-   <div class="panel"><div class="label">LONG G</div><div><span class="value" id="longg">--</span> <span class="unit">G</span></div><div class="note">前後加速度 · 手機感測器</div></div>
-   <div class="panel"><div class="label">SESSION TIME</div><div><span class="value" id="time">00:00</span></div><div class="note">本次記錄時間</div></div>
-  </section>
- </main>
- <section class="bottom">
-  <div class="panel"><div class="label">ENGINE DATA</div><div class="value yellow">N/A</div><div class="note">未連接 OBD</div></div>
-  <div class="panel"><div class="label">OIL / COOLANT</div><div class="value">N/A / N/A</div><div class="note">機油 / 水溫 °C</div></div>
-  <div class="panel"><div class="label">G SENSOR</div><div class="value" id="gstatus">未授權</div><div class="note">iPhone 動態感測器</div></div>
-  <div class="panel"><div class="label">GPS STATUS</div><div class="value" id="gpsstatus">未啟動</div><div class="note">位置權限</div></div>
- </section>
- <div class="controls">
-  <button class="primary" id="start">START SESSION</button>
-  <button id="pause" disabled>PAUSE</button>
-  <button id="export" disabled>EXPORT CSV</button>
-  <button id="reset">RESET</button>
+<header><div><div class="brandline"><div class="e90mark"><strong>E90</strong><small>3 SERIES</small></div><div class="brand">BMW <em>MOTORSPORT</em> / N53</div><div class="m-mark" aria-label="BMW M tri-colour mark"><b>M</b><span class="m-bars"><i></i><i></i><i></i></span></div></div><div class="subtitle">325i · N53B30 · GT3 RACING TELEMETRY</div></div><div class="status" id="state">STANDBY</div></header>
+<div class="shift" id="shift"></div>
+<section class="grid">
+ <div class="side">
+  <div class="tile"><div class="k">GPS ALTITUDE</div><div><span class="v" id="alt">--</span> <span class="unit">M</span></div><div class="hint">海拔高度</div></div>
+  <div class="tile"><div class="k">LATERAL G</div><div><span class="v" id="lat">--</span> <span class="unit">G</span></div><div class="hint">左右加速度 · iPhone 感測器</div></div>
+  <div class="tile"><div class="k">SESSION DIST.</div><div><span class="v" id="dist">0.00</span> <span class="unit">KM</span></div><div class="hint">本次行駛距離</div></div>
  </div>
- <div class="footer">PHONE SENSOR EDITION · ECU DATA REQUIRES OBD ADAPTER · STOP BEFORE OPERATING</div>
+ <div class="tile core">
+  <div class="corelabel">GPS SPEED</div>
+  <div class="speed" id="speed">0</div><div class="speedunit">KM / H</div>
+  <div class="horizontal-tach" aria-label="Horizontal engine RPM scale">
+   <div class="tach-top"><span>ENGINE RPM</span><strong id="dialrpm">N/A</strong><small>× 1000 RPM</small></div>
+   <div class="tach-track"><div class="tach-fill" id="tachfill"></div><div class="tach-needle" id="tachneedle"></div></div>
+   <div class="tach-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+   <div class="tach-zones"><span>LOW</span><span>POWER BAND</span><span>REDLINE</span></div>
+  </div>
+  <div class="rpmread" id="rpm">N/A</div><div class="rpmcaption" id="ecu">RPM / GEAR：未連接車輛 ECU</div>
+  <div class="gear">GEAR —</div>
+ </div>
+ <div class="side">
+  <div class="tile"><div class="k">GPS ACCURACY</div><div><span class="v" id="acc">--</span> <span class="unit">M</span></div><div class="hint">定位精度（越小越好）</div></div>
+  <div class="tile"><div class="k">LONG G</div><div><span class="v" id="long">--</span> <span class="unit">G</span></div><div class="hint">前後加速度 · iPhone 感測器</div></div>
+  <div class="tile"><div class="k">SESSION TIME</div><div class="v" id="time">00:00</div><div class="hint">本次記錄時間</div></div>
+ </div>
+</section>
+<section class="footstats">
+ <div class="tile"><div class="k">ENGINE DATA</div><div class="v warn">N/A</div><div class="hint">未連接 OBD</div></div>
+ <div class="tile"><div class="k">OIL / COOLANT</div><div class="v">N/A / N/A</div><div class="hint">機油 / 水溫 °C</div></div>
+ <div class="tile"><div class="k">G SENSOR</div><div class="v" id="motion">未授權</div><div class="hint">iPhone 動態感測器</div></div>
+ <div class="tile"><div class="k">GPS STATUS</div><div class="v" id="gps">未啟動</div><div class="hint">位置權限</div></div>
+</section>
+<div class="controls"><button class="primary" id="start">START SESSION</button><button id="pause" disabled>PAUSE</button><button id="export" disabled>EXPORT CSV</button><button id="reset">RESET</button></div>
+<div class="note">PHONE SENSOR EDITION · HORIZONTAL TACH V6 · ECU DATA REQUIRES OBD ADAPTER · STOP BEFORE OPERATING<br>請固定手機並在安全、合法的環境使用；駕駛中請勿操作手機。</div>
 </div>
 <script>
-(()=> {
- const $=id=>document.getElementById(id);
- const shift=$('shiftbar'), ticks=$('rpmticks');
- for(let i=0;i<12;i++){let e=document.createElement('i');shift.appendChild(e);let t=document.createElement('i');if(i>=8)t.className=i>=10?'red':'hot';ticks.appendChild(t)}
- let watchId=null, running=false, startedAt=0, elapsed=0, timer=null, lastPos=null, distance=0, rows=[], latest={speed:0,alt:null,accuracy:null,latg:null,longg:null};
- const fmtTime=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
- function setState(s,live=false){$('state').textContent=s;$('state').classList.toggle('live',live)}
- function renderTime(){ $('time').textContent=fmtTime(elapsed+(running?(Date.now()-startedAt)/1000:0)); }
- function updatePosition(p){
-  const c=p.coords; latest.speed=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
-  latest.alt=c.altitude;latest.accuracy=c.accuracy;
-  $('speed').textContent=Math.round(latest.speed);
-  $('alt').textContent=Number.isFinite(c.altitude)?Math.round(c.altitude):'--';
-  $('accuracy').textContent=Number.isFinite(c.accuracy)?Math.round(c.accuracy):'--';
-  if(lastPos){const R=6371000,rad=x=>x*Math.PI/180, a=rad(c.latitude-lastPos.lat),b=rad(c.longitude-lastPos.lon),h=Math.sin(a/2)**2+Math.cos(rad(lastPos.lat))*Math.cos(rad(c.latitude))*Math.sin(b/2)**2,d=2*R*Math.asin(Math.sqrt(h));if(d<100&&d>0.5)distance+=d/1000}
-  lastPos={lat:c.latitude,lon:c.longitude};$('dist').textContent=distance.toFixed(2);
-  $('gpsstatus').textContent='定位中';$('gpsstatus').className='value green';
-  if(running) rows.push({time:new Date().toISOString(),speed:latest.speed,alt:latest.alt,accuracy:latest.accuracy,latg:latest.latg,longg:latest.longg,distance});
- }
- function motion(e){
-  const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;
-  const x=(a.x||0)/9.80665,y=(a.y||0)/9.80665;
-  latest.latg=x;latest.longg=y;
-  $('latg').textContent=x.toFixed(2);$('longg').textContent=y.toFixed(2);
-  $('gstatus').textContent='已連接';$('gstatus').className='value green';
- }
- async function requestMotion(){
-  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r==='granted')window.addEventListener('devicemotion',motion)}else if('DeviceMotionEvent'in window){window.addEventListener('devicemotion',motion)}}catch(e){$('gstatus').textContent='未授權'}
- }
- function start(){
-  if(!navigator.geolocation){setState('GPS NOT SUPPORTED');return}
-  running=true;startedAt=Date.now();$('start').disabled=true;$('pause').disabled=false;$('export').disabled=false;setState('RECORDING',true);
-  requestMotion();
-  watchId=navigator.geolocation.watchPosition(updatePosition,err=>{setState('GPS ERROR');$('gpsstatus').textContent=err.code===1?'權限被拒':'訊號不足';$('gpsstatus').className='value yellow'},{enableHighAccuracy:true,maximumAge:500,timeout:15000});
-  timer=setInterval(renderTime,250);
-  try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
- }
- function pause(){
-  if(!running)return;elapsed+=(Date.now()-startedAt)/1000;running=false;
-  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(timer);
-  $('start').disabled=false;$('start').textContent='RESUME';$('pause').disabled=true;setState('PAUSED');renderTime();
- }
- function reset(){
-  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;running=false;clearInterval(timer);elapsed=0;distance=0;lastPos=null;rows=[];
-  $('speed').textContent='0';$('alt').textContent='--';$('accuracy').textContent='--';$('latg').textContent='--';$('longg').textContent='--';$('dist').textContent='0.00';$('time').textContent='00:00';$('gpsstatus').textContent='未啟動';$('gpsstatus').className='value';$('gstatus').textContent='未授權';$('gstatus').className='value';$('start').disabled=false;$('start').textContent='START SESSION';$('pause').disabled=true;$('export').disabled=true;setState('STANDBY');
- }
- function exportCSV(){
-  if(!rows.length){alert('目前沒有可匯出的 GPS 紀錄');return}
-  const header=['time','speed_kmh','altitude_m','accuracy_m','lateral_g','longitudinal_g','distance_km'];
-  const lines=[header.join(','),...rows.map(r=>[r.time,r.speed,r.alt??'',r.accuracy??'',r.latg??'',r.longg??'',r.distance].join(','))];
-  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='BMW_N53_GT3_session.csv';a.click();URL.revokeObjectURL(url);
- }
- $('start').addEventListener('click',start);$('pause').addEventListener('click',pause);$('reset').addEventListener('click',reset);$('export').addEventListener('click',exportCSV);
-})();
+const $=id=>document.getElementById(id),shift=$('shift');
+for(let i=0;i<12;i++){let s=document.createElement('span');shift.appendChild(s)}
+
+let watch=null,active=false,paused=false,startAt=0,elapsed=0,last=null,km=0,rows=[],motionFn=null,timer=null;
+function timeText(){if(active&&!paused)elapsed=(Date.now()-startAt)/1000;let m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);$('time').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function addRow(type){rows.push({timestamp:new Date().toISOString(),event:type,speed_kmh:$('speed').textContent,altitude_m:$('alt').textContent,accuracy_m:$('acc').textContent,lateral_g:$('lat').textContent,longitudinal_g:$('long').textContent,distance_km:km.toFixed(3)})}
+function pos(p){let c=p.coords;$('speed').textContent=Math.round(Math.max(0,(c.speed||0)*3.6));$('alt').textContent=c.altitude==null?'--':Math.round(c.altitude);$('acc').textContent=c.accuracy==null?'--':Math.round(c.accuracy);if(last&&c.latitude!=null&&c.longitude!=null){let R=6371,d1=(c.latitude-last.a)*Math.PI/180,d2=(c.longitude-last.o)*Math.PI/180,a=Math.sin(d1/2)**2+Math.cos(last.a*Math.PI/180)*Math.cos(c.latitude*Math.PI/180)*Math.sin(d2/2)**2,d=2*R*Math.asin(Math.sqrt(a));if(d<.2)km+=d}if(c.latitude!=null&&c.longitude!=null)last={a:c.latitude,o:c.longitude};$('dist').textContent=km.toFixed(2);addRow('gps')}
+function err(e){$('gps').textContent='GPS ERROR';$('gps').className='v bad'}
+async function sensor(){if(!('DeviceMotionEvent'in window))return;try{if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0;motionFn=e=>{let a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;$('lat').textContent=((a.x||0)/9.80665).toFixed(2);$('long').textContent=((a.y||0)/9.80665).toFixed(2)};addEventListener('devicemotion',motionFn);$('motion').textContent='ACTIVE';$('motion').className='v good'}catch(e){$('motion').textContent='未授權'}}
+function start(){if(active&&!paused)return;if(!active){active=true;elapsed=0;km=0;last=null;rows=[];startAt=Date.now();sensor();watch=navigator.geolocation.watchPosition(pos,err,{enableHighAccuracy:true,maximumAge:500,timeout:15000});$('gps').textContent='ACTIVE';$('gps').className='v good';$('state').textContent='RECORDING';$('state').style.color='var(--green)';$('export').disabled=false}else{paused=false;startAt=Date.now()-elapsed*1000;watch=navigator.geolocation.watchPosition(pos,err,{enableHighAccuracy:true,maximumAge:500,timeout:15000});$('pause').textContent='PAUSE';$('state').textContent='RECORDING'}$('start').disabled=true;$('pause').disabled=false;timer=setInterval(timeText,250);addRow('start')}
+function pause(){if(!active)return;if(!paused){paused=true;elapsed=(Date.now()-startAt)/1000;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;clearInterval(timer);$('pause').textContent='RESUME';$('state').textContent='PAUSED'}else start()}
+function reset(){if(watch!==null)navigator.geolocation.clearWatch(watch);clearInterval(timer);if(motionFn)removeEventListener('devicemotion',motionFn);active=false;paused=false;watch=null;elapsed=km=0;last=null;rows=[];['alt','acc','lat','long'].forEach(id=>$(id).textContent='--');$('speed').textContent='0';$('dist').textContent='0.00';$('time').textContent='00:00';$('gps').textContent='未啟動';$('gps').className='v';$('motion').textContent='未授權';$('motion').className='v';$('state').textContent='STANDBY';$('state').style.color='var(--amber)';$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='PAUSE';$('export').disabled=true}
+function exportCSV(){if(!rows.length)return;let keys=Object.keys(rows[0]),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',data='\ufeff'+[keys.join(','),...rows.map(r=>keys.map(k=>q(r[k])).join(','))].join('\n'),url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='BMW_N53_GT3_session.csv';a.click();URL.revokeObjectURL(url)}
+$('start').onclick=start;$('pause').onclick=pause;$('reset').onclick=reset;$('export').onclick=exportCSV;
 </script>
-</body>
-</html>
+</body></html>
